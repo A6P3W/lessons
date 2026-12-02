@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" width="760" height="270">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1.5; }
+      .panel { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1; }
+      .title { font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Yu Gothic UI", sans-serif; font-size: 14px; font-weight: 700; fill: #0f172a; }
+      .sub { font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Yu Gothic UI", sans-serif; font-size: 12px; fill: #475569; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; font-weight: 700; }
+    </style>
+    <marker id="arrow-flow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f172a"/>
+    </marker>
+  </defs>
+
+  <rect x="4" y="4" width="752" height="262" rx="12" class="bg"/>
+
+  <!-- Left Panel: View Space Box -->
+  <rect x="24" y="20" width="286" height="230" rx="8" class="panel"/>
+  <text x="167" y="46" text-anchor="middle" class="title">ビュー空間（直方体）</text>
+
+  <!-- 3D Box (front: 85,115 w=130 h=90; back offset: +38,-28) -->
+  <polygon points="123,87 253,87 253,177 123,177" fill="#3b82f6" fill-opacity="0.06" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4 3"/>
+  <line x1="85" y1="115" x2="123" y2="87" stroke="#2563eb" stroke-width="1.8"/>
+  <line x1="215" y1="115" x2="253" y2="87" stroke="#2563eb" stroke-width="1.8"/>
+  <line x1="215" y1="205" x2="253" y2="177" stroke="#2563eb" stroke-width="1.8"/>
+  <line x1="85" y1="205" x2="123" y2="177" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4 3"/>
+  <polygon points="85,115 215,115 215,205 85,205" fill="#3b82f6" fill-opacity="0.16" stroke="#2563eb" stroke-width="2.2"/>
+  <line x1="123" y1="87" x2="253" y2="87" stroke="#2563eb" stroke-width="1.8"/>
+  <line x1="253" y1="87" x2="253" y2="177" stroke="#2563eb" stroke-width="1.8"/>
+
+  <text x="150" y="156" text-anchor="middle" class="mono" fill="#1d4ed8">x ∈ [l, r]</text>
+  <text x="150" y="174" text-anchor="middle" class="mono" fill="#1d4ed8">y ∈ [b, t]</text>
+  <text x="167" y="232" text-anchor="middle" class="sub">z ∈ [-far, -near]（奥行きで大きさ不変）</text>
+
+  <!-- Center Arrow -->
+  <line x1="322" y1="138" x2="438" y2="138" stroke="#0f172a" stroke-width="2.5" marker-end="url(#arrow-flow)"/>
+  <rect x="330" y="102" width="100" height="24" rx="12" fill="#0f172a"/>
+  <text x="380" y="118" text-anchor="middle" class="mono" fill="#ffffff">Ortho 行列</text>
+  <text x="380" y="160" text-anchor="middle" class="sub">平行移動＋スケール</text>
+
+  <!-- Right Panel: NDC Cube -->
+  <rect x="450" y="20" width="286" height="230" rx="8" class="panel"/>
+  <text x="593" y="46" text-anchor="middle" class="title">NDC 空間（正規化立方体）</text>
+
+  <!-- 3D Cube (front: 535,115 w=90 h=90; back offset: +32,-26) -->
+  <polygon points="567,89 657,89 657,179 567,179" fill="#16a34a" fill-opacity="0.06" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4 3"/>
+  <line x1="535" y1="115" x2="567" y2="89" stroke="#16a34a" stroke-width="1.8"/>
+  <line x1="625" y1="115" x2="657" y2="89" stroke="#16a34a" stroke-width="1.8"/>
+  <line x1="625" y1="205" x2="657" y2="179" stroke="#16a34a" stroke-width="1.8"/>
+  <line x1="535" y1="205" x2="567" y2="179" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4 3"/>
+  <polygon points="535,115 625,115 625,205 535,205" fill="#16a34a" fill-opacity="0.16" stroke="#16a34a" stroke-width="2.2"/>
+  <line x1="567" y1="89" x2="657" y2="89" stroke="#16a34a" stroke-width="1.8"/>
+  <line x1="657" y1="89" x2="657" y2="179" stroke="#16a34a" stroke-width="1.8"/>
+
+  <text x="580" y="165" text-anchor="middle" class="mono" font-size="14" fill="#15803d">[-1, 1]³</text>
+  <text x="593" y="232" text-anchor="middle" class="sub">x, y, z すべて [-1, 1] に収まる</text>
+</svg>

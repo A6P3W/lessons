@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 300" width="560" height="300">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1.5; }
+      .title { font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Yu Gothic UI", sans-serif; font-size: 15px; font-weight: 700; fill: #0f172a; }
+      .sub { font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Yu Gothic UI", sans-serif; font-size: 12px; fill: #475569; }
+      .label { font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Yu Gothic UI", sans-serif; font-size: 13px; font-weight: 700; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; font-weight: 700; }
+    </style>
+    <marker id="arrow-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arrow-u" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#16a34a"/>
+    </marker>
+    <marker id="arrow-f" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrow-z" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#6366f1"/>
+    </marker>
+  </defs>
+
+  <rect x="4" y="4" width="552" height="292" rx="12" class="bg"/>
+  <text x="280" y="34" text-anchor="middle" class="title">LookAt カメラの 3 本の直交基底ベクトル（右手系）</text>
+
+  <!-- Origin: eye = (240, 185) -->
+  <!-- Forward f (-Z direction): eye -> target=(345, 112) -->
+  <line x1="240" y1="185" x2="340" y2="115" stroke="#2563eb" stroke-width="3" marker-end="url(#arrow-f)"/>
+  <circle cx="348" cy="110" r="4.5" fill="#2563eb"/>
+  <text x="358" y="106" class="label" fill="#2563eb">f（視線方向 / -Z）</text>
+  <text x="358" y="122" class="mono" fill="#1d4ed8">normalize(target - eye)</text>
+
+  <!-- Up u (+Y direction) -->
+  <line x1="240" y1="185" x2="240" y2="78" stroke="#16a34a" stroke-width="3" marker-end="url(#arrow-u)"/>
+  <text x="240" y="66" text-anchor="middle" class="label" fill="#16a34a">u（カメラの上 / +Y）</text>
+
+  <!-- Right r (+X direction) -->
+  <line x1="240" y1="185" x2="395" y2="185" stroke="#e11d48" stroke-width="3" marker-end="url(#arrow-r)"/>
+  <text x="405" y="182" class="label" fill="#e11d48">r（カメラの右 / +X）</text>
+  <text x="405" y="198" class="mono" fill="#be123c">normalize(f × up)</text>
+
+  <!-- Camera +Z = -f (behind camera) -->
+  <line x1="240" y1="185" x2="145" y2="251" stroke="#6366f1" stroke-width="2.4" stroke-dasharray="6 4" marker-end="url(#arrow-z)"/>
+  <text x="145" y="272" text-anchor="middle" class="label" fill="#4f46e5">+Z = -f（カメラの背後）</text>
+
+  <!-- Camera body icon at eye -->
+  <circle cx="240" cy="185" r="7" fill="#0f172a"/>
+  <text x="224" y="182" text-anchor="end" class="mono" fill="#0f172a">eye</text>
+  <text x="224" y="197" text-anchor="end" class="sub">カメラ位置</text>
+</svg>

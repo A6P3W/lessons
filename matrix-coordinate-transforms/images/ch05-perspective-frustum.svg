@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" width="760" height="320">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1.5; }
+      .title { font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Yu Gothic UI", sans-serif; font-size: 15px; font-weight: 700; fill: #0f172a; }
+      .sub { font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Yu Gothic UI", sans-serif; font-size: 12px; fill: #475569; }
+      .label { font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Yu Gothic UI", sans-serif; font-size: 13px; font-weight: 700; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; font-weight: 700; }
+    </style>
+    <marker id="arrow-axis" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+  </defs>
+
+  <rect x="4" y="4" width="752" height="312" rx="12" class="bg"/>
+  <text x="380" y="34" text-anchor="middle" class="title">透視投影の視錐台（Frustum）— 側面図</text>
+
+  <!-- eye = (100, 175) -->
+  <!-- Ray upper: slope -0.27 -> at x=240: y=137, at x=540: y=56 -->
+  <!-- Ray lower: slope +0.27 -> at x=240: y=213, at x=540: y=294 -->
+
+  <!-- Visible Frustum Fill -->
+  <polygon points="240,137 540,56 540,294 240,213" fill="#3b82f6" fill-opacity="0.14"/>
+
+  <!-- Clipped region between eye and Near -->
+  <polygon points="100,175 240,137 240,213" fill="#94a3b8" fill-opacity="0.10"/>
+
+  <!-- Sightline axis (-Z) -->
+  <line x1="100" y1="175" x2="625" y2="175" stroke="#475569" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#arrow-axis)"/>
+  <text x="634" y="180" class="label" fill="#334155">-Z（視線方向）</text>
+
+  <!-- Rays from eye -->
+  <line x1="100" y1="175" x2="240" y2="137" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4 3"/>
+  <line x1="100" y1="175" x2="240" y2="213" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4 3"/>
+  <line x1="240" y1="137" x2="540" y2="56" stroke="#2563eb" stroke-width="2.4"/>
+  <line x1="240" y1="213" x2="540" y2="294" stroke="#2563eb" stroke-width="2.4"/>
+
+  <!-- Near Plane -->
+  <line x1="240" y1="137" x2="240" y2="213" stroke="#16a34a" stroke-width="3.5"/>
+  <text x="240" y="114" text-anchor="middle" class="label" fill="#16a34a">Near 面</text>
+  <text x="240" y="130" text-anchor="middle" class="mono" fill="#15803d">z = -near</text>
+
+  <!-- Far Plane -->
+  <line x1="540" y1="56" x2="540" y2="294" stroke="#e11d48" stroke-width="3.5"/>
+  <text x="595" y="80" class="label" fill="#e11d48">Far 面</text>
+  <text x="595" y="97" class="mono" fill="#be123c">z = -far</text>
+
+  <!-- fov_y arc at eye -->
+  <path d="M 164 157.7 A 66 66 0 0 1 164 192.3" fill="none" stroke="#ea580c" stroke-width="2.4"/>
+  <text x="176" y="169" class="mono" fill="#ea580c">fov_y</text>
+
+  <!-- Visible area caption -->
+  <rect x="315" y="148" width="150" height="52" rx="8" fill="#ffffff" fill-opacity="0.88" stroke="#bfdbfe" stroke-width="1.2"/>
+  <text x="390" y="170" text-anchor="middle" class="label" fill="#1d4ed8">描画される空間</text>
+  <text x="390" y="188" text-anchor="middle" class="sub">（視錐台 / Frustum）</text>
+
+  <!-- Eye point -->
+  <circle cx="100" cy="175" r="6.5" fill="#0f172a"/>
+  <text x="86" y="172" text-anchor="end" class="mono" fill="#0f172a">eye</text>
+  <text x="86" y="188" text-anchor="end" class="sub">カメラ</text>
+
+  <!-- Parameter callout box -->
+  <rect x="572" y="218" width="164" height="66" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="584" y="240" class="mono" fill="#ea580c">fov_y</text>
+  <text x="634" y="240" class="sub">: 垂直視野角</text>
+  <text x="584" y="262" class="mono" fill="#0f172a">aspect</text>
+  <text x="640" y="262" class="sub">: width / height</text>
+</svg>

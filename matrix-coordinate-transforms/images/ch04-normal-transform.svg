@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 340" width="820" height="340">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1.5; }
+      .panel { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1; }
+      .title { font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Yu Gothic UI", sans-serif; font-size: 15px; font-weight: 700; fill: #0f172a; }
+      .sub { font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Yu Gothic UI", sans-serif; font-size: 12px; fill: #475569; }
+      .label { font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Yu Gothic UI", sans-serif; font-size: 13px; font-weight: 700; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; font-weight: 700; }
+      .grid { stroke: #e2e8f0; stroke-width: 1; }
+      .surface { stroke: #94a3b8; stroke-width: 4; stroke-linecap: round; }
+      .vec-t { stroke: #16a34a; stroke-width: 3; }
+      .vec-n { stroke: #2563eb; stroke-width: 3; }
+      .vec-bad { stroke: #dc2626; stroke-width: 2.6; stroke-dasharray: 6 4; }
+    </style>
+    <marker id="arrow-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#16a34a"/>
+    </marker>
+    <marker id="arrow-n" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrow-bad" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arrow-flow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f172a"/>
+    </marker>
+  </defs>
+
+  <!-- Outer Card -->
+  <rect x="4" y="4" width="812" height="332" rx="12" class="bg"/>
+
+  <!-- Left Panel: Before -->
+  <rect x="24" y="20" width="310" height="300" rx="8" class="panel"/>
+  <text x="179" y="46" text-anchor="middle" class="title">変換前（45°の面）</text>
+
+  <!-- Left Grid -->
+  <g class="grid">
+    <line x1="69" y1="70" x2="69" y2="290"/>
+    <line x1="124" y1="70" x2="124" y2="290"/>
+    <line x1="179" y1="70" x2="179" y2="290"/>
+    <line x1="234" y1="70" x2="234" y2="290"/>
+    <line x1="289" y1="70" x2="289" y2="290"/>
+    <line x1="44" y1="100" x2="314" y2="100"/>
+    <line x1="44" y1="155" x2="314" y2="155"/>
+    <line x1="44" y1="210" x2="314" y2="210"/>
+    <line x1="44" y1="265" x2="314" y2="265"/>
+  </g>
+
+  <!-- Surface (45 deg through 179,210) -->
+  <line x1="104" y1="285" x2="274" y2="115" class="surface"/>
+  <text x="90" y="298" class="sub">元の面</text>
+
+  <!-- Right-angle symbol (14px) -->
+  <polyline points="188.9,200.1 179.0,190.2 169.1,200.1" fill="none" stroke="#2563eb" stroke-width="1.8"/>
+  <text x="179" y="182" text-anchor="middle" class="mono" fill="#2563eb">90°</text>
+
+  <!-- Vectors: t=(1,1) -> (+55,-55), n=(-1,1) -> (-55,-55) -->
+  <line x1="179" y1="210" x2="231" y2="158" class="vec-t" marker-end="url(#arrow-t)"/>
+  <line x1="179" y1="210" x2="127" y2="158" class="vec-n" marker-end="url(#arrow-n)"/>
+  <circle cx="179" cy="210" r="5" fill="#0f172a"/>
+
+  <!-- Left Labels -->
+  <text x="236" y="148" class="mono" fill="#16a34a">t = (1, 1)</text>
+  <text x="236" y="164" class="sub" fill="#15803d">接線</text>
+  <text x="120" y="136" text-anchor="middle" class="mono" fill="#2563eb">n = (-1, 1)</text>
+  <text x="120" y="152" text-anchor="middle" class="sub" fill="#1d4ed8">法線</text>
+
+  <!-- Center Transform Arrow -->
+  <line x1="346" y1="170" x2="418" y2="170" stroke="#0f172a" stroke-width="2.5" marker-end="url(#arrow-flow)"/>
+  <rect x="344" y="132" width="78" height="24" rx="12" fill="#0f172a"/>
+  <text x="383" y="149" text-anchor="middle" class="mono" fill="#ffffff">X × 2</text>
+  <text x="383" y="192" text-anchor="middle" class="sub">非一様</text>
+  <text x="383" y="207" text-anchor="middle" class="sub">スケール</text>
+
+  <!-- Right Panel: After -->
+  <rect x="430" y="20" width="366" height="300" rx="8" class="panel"/>
+  <text x="613" y="46" text-anchor="middle" class="title">Xだけ2倍にスケール（緩やかな坂）</text>
+
+  <!-- Right Grid (origin = 610, 215, unit = 55px) -->
+  <g class="grid">
+    <line x1="445" y1="70" x2="445" y2="290"/>
+    <line x1="500" y1="70" x2="500" y2="290"/>
+    <line x1="555" y1="70" x2="555" y2="290"/>
+    <line x1="610" y1="70" x2="610" y2="290"/>
+    <line x1="665" y1="70" x2="665" y2="290"/>
+    <line x1="720" y1="70" x2="720" y2="290"/>
+    <line x1="775" y1="70" x2="775" y2="290"/>
+    <line x1="445" y1="105" x2="775" y2="105"/>
+    <line x1="445" y1="160" x2="775" y2="160"/>
+    <line x1="445" y1="215" x2="775" y2="215"/>
+    <line x1="445" y1="270" x2="775" y2="270"/>
+  </g>
+
+  <!-- Scaled Surface: slope 1/2 through (610, 215) -->
+  <line x1="520" y1="260" x2="760" y2="140" class="surface"/>
+
+  <!-- Right-angle symbol between t'=(2,1) and n'=(-0.5,1) -->
+  <!-- t' unit=(0.8944,-0.4472), n' unit=(-0.4472,-0.8944), size=14 -->
+  <polyline points="622.5,208.7 616.2,196.2 603.7,202.5" fill="none" stroke="#2563eb" stroke-width="1.8"/>
+  <text x="633" y="190" class="mono" fill="#2563eb">90°</text>
+
+  <!-- Obtuse angle indicator for wrong normal M@n -->
+  <path d="M 580 200 A 34 34 0 0 1 640 200" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="3 2"/>
+
+  <!-- t' = (2, 1) -> (+110, -55) -->
+  <line x1="610" y1="215" x2="716" y2="162" class="vec-t" marker-end="url(#arrow-t)"/>
+  <!-- Wrong normal: M @ n = (-2, 1) -> (-110, -55) -->
+  <line x1="610" y1="215" x2="504" y2="162" class="vec-bad" marker-end="url(#arrow-bad)"/>
+  <!-- Correct normal: n' = (-0.5, 1) scaled visually by 1.3x in same direction -> (-35.7, -71.5) -->
+  <line x1="610" y1="215" x2="576" y2="147" class="vec-n" marker-end="url(#arrow-n)"/>
+  <circle cx="610" cy="215" r="5" fill="#0f172a"/>
+
+  <!-- Right Labels -->
+  <text x="695" y="142" class="mono" fill="#16a34a">t' = (2, 1)</text>
+  <text x="695" y="157" class="sub" fill="#15803d">横に寝る</text>
+
+  <text x="580" y="96" text-anchor="middle" class="mono" fill="#2563eb">n' = (-0.5, 1)</text>
+  <text x="580" y="113" text-anchor="middle" class="label" fill="#1d4ed8">○ 正しい法線 (M⁻¹)ᵀ @ n</text>
+  <text x="580" y="128" text-anchor="middle" class="sub" fill="#1d4ed8">より立ち上がり 90° を維持</text>
+
+  <rect x="442" y="268" width="174" height="44" rx="6" fill="#fef2f2" stroke="#fecaca" stroke-width="1"/>
+  <text x="529" y="286" text-anchor="middle" class="mono" fill="#dc2626">× M @ n = (-2, 1)</text>
+  <text x="529" y="303" text-anchor="middle" class="sub" fill="#b91c1c">誤り：横に倒れて鈍角に！</text>
+</svg>

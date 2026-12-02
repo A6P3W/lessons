@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 265" width="820" height="265">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1.5; }
+      .panel { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1; }
+      .title { font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Yu Gothic UI", sans-serif; font-size: 13.5px; font-weight: 700; fill: #0f172a; }
+      .sub { font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Yu Gothic UI", sans-serif; font-size: 11.5px; fill: #475569; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; font-weight: 700; }
+      .axis { stroke: #94a3b8; stroke-width: 1.4; }
+      .box-ghost { fill: #cbd5e1; fill-opacity: 0.35; stroke: #94a3b8; stroke-width: 1.5; stroke-dasharray: 4 3; }
+      .box-active { fill: #3b82f6; fill-opacity: 0.22; stroke: #2563eb; stroke-width: 2.2; }
+      .box-done { fill: #16a34a; fill-opacity: 0.22; stroke: #16a34a; stroke-width: 2.2; }
+    </style>
+    <marker id="arrow-axis" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#94a3b8"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#16a34a"/>
+    </marker>
+    <marker id="arrow-flow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f172a"/>
+    </marker>
+  </defs>
+
+  <rect x="4" y="4" width="812" height="257" rx="12" class="bg"/>
+
+  <!-- Step 1 -->
+  <rect x="20" y="20" width="234" height="225" rx="8" class="panel"/>
+  <rect x="34" y="32" width="82" height="22" rx="11" fill="#e11d48"/>
+  <text x="75" y="47" text-anchor="middle" class="mono" fill="#ffffff">1. T(-P)</text>
+  <text x="124" y="47" class="title">原点へ移動</text>
+  <text x="137" y="68" text-anchor="middle" class="sub">ピボット P を原点 O へ運ぶ</text>
+
+  <!-- Axes Step 1 (origin = 72, 200) -->
+  <line x1="48" y1="200" x2="232" y2="200" class="axis" marker-end="url(#arrow-axis)"/>
+  <line x1="72" y1="224" x2="72" y2="90" class="axis" marker-end="url(#arrow-axis)"/>
+  <text x="58" y="216" class="sub">O</text>
+
+  <!-- Ghost box at P=(182, 128) -->
+  <rect x="162" y="108" width="40" height="40" rx="3" class="box-ghost"/>
+  <circle cx="182" cy="128" r="3.5" fill="#64748b"/>
+  <text x="182" y="100" text-anchor="middle" class="sub" font-weight="700">P(5, 3)</text>
+
+  <!-- Box moved to Origin -->
+  <rect x="52" y="180" width="40" height="40" rx="3" class="box-active"/>
+  <circle cx="72" cy="200" r="3.5" fill="#2563eb"/>
+
+  <!-- Move arrow P -> O -->
+  <line x1="168" y1="138" x2="92" y2="188" stroke="#e11d48" stroke-width="2.4" marker-end="url(#arrow-red)"/>
+
+  <!-- Flow Arrow 1->2 -->
+  <line x1="262" y1="140" x2="286" y2="140" stroke="#0f172a" stroke-width="2.2" marker-end="url(#arrow-flow)"/>
+
+  <!-- Step 2 -->
+  <rect x="293" y="20" width="234" height="225" rx="8" class="panel"/>
+  <rect x="307" y="32" width="76" height="22" rx="11" fill="#2563eb"/>
+  <text x="345" y="47" text-anchor="middle" class="mono" fill="#ffffff">2. R(θ)</text>
+  <text x="391" y="47" class="title">その場で回転</text>
+  <text x="410" y="68" text-anchor="middle" class="sub">原点 O を中心に角度 θ 回転</text>
+
+  <!-- Axes Step 2 (origin = 410, 165) -->
+  <line x1="322" y1="165" x2="500" y2="165" class="axis" marker-end="url(#arrow-axis)"/>
+  <line x1="410" y1="226" x2="410" y2="90" class="axis" marker-end="url(#arrow-axis)"/>
+  <text x="418" y="182" class="sub">O</text>
+
+  <!-- Ghost upright box -->
+  <rect x="390" y="145" width="40" height="40" rx="3" class="box-ghost"/>
+  <!-- Rotated box (45 deg) -->
+  <rect x="390" y="145" width="40" height="40" rx="3" class="box-active" transform="rotate(-40 410 165)"/>
+  <circle cx="410" cy="165" r="3.5" fill="#2563eb"/>
+
+  <!-- Rotation arc -->
+  <path d="M 448 165 A 38 38 0 0 0 434 134" fill="none" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arrow-blue)"/>
+  <text x="454" y="142" class="mono" fill="#2563eb">θ</text>
+
+  <!-- Flow Arrow 2->3 -->
+  <line x1="535" y1="140" x2="559" y2="140" stroke="#0f172a" stroke-width="2.2" marker-end="url(#arrow-flow)"/>
+
+  <!-- Step 3 -->
+  <rect x="566" y="20" width="234" height="225" rx="8" class="panel"/>
+  <rect x="580" y="32" width="76" height="22" rx="11" fill="#16a34a"/>
+  <text x="618" y="47" text-anchor="middle" class="mono" fill="#ffffff">3. T(P)</text>
+  <text x="664" y="47" class="title">元の位置へ戻す</text>
+  <text x="683" y="68" text-anchor="middle" class="sub">ピボット P の位置へ戻して完了</text>
+
+  <!-- Axes Step 3 (origin = 618, 200) -->
+  <line x1="594" y1="200" x2="778" y2="200" class="axis" marker-end="url(#arrow-axis)"/>
+  <line x1="618" y1="224" x2="618" y2="90" class="axis" marker-end="url(#arrow-axis)"/>
+  <text x="604" y="216" class="sub">O</text>
+
+  <!-- Ghost rotated box at origin -->
+  <rect x="598" y="180" width="40" height="40" rx="3" class="box-ghost" transform="rotate(-40 618 200)"/>
+
+  <!-- Final rotated box at P=(728, 128) -->
+  <rect x="708" y="108" width="40" height="40" rx="3" class="box-done" transform="rotate(-40 728 128)"/>
+  <circle cx="728" cy="128" r="3.5" fill="#16a34a"/>
+  <text x="728" y="96" text-anchor="middle" class="sub" font-weight="700" fill="#15803d">P(5, 3)</text>
+
+  <!-- Return arrow O -> P -->
+  <line x1="636" y1="188" x2="708" y2="141" stroke="#16a34a" stroke-width="2.4" marker-end="url(#arrow-green)"/>
+</svg>

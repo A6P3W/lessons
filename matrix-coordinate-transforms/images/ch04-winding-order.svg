@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1.5; }
+      .panel { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1; }
+      .title { font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Yu Gothic UI", sans-serif; font-size: 14px; font-weight: 700; fill: #0f172a; }
+      .sub { font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Yu Gothic UI", sans-serif; font-size: 12px; fill: #475569; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; font-weight: 700; }
+    </style>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arrow-flow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f172a"/>
+    </marker>
+  </defs>
+
+  <rect x="4" y="4" width="752" height="282" rx="12" class="bg"/>
+
+  <!-- Left Panel: CCW (det > 0) -->
+  <rect x="24" y="20" width="290" height="250" rx="8" class="panel"/>
+  <rect x="89" y="30" width="160" height="24" rx="12" fill="#dbeafe"/>
+  <text x="169" y="46" text-anchor="middle" class="mono" fill="#1d4ed8">det(M) &gt; 0（通常）</text>
+  <text x="169" y="72" text-anchor="middle" class="title">反時計回り（CCW = 表）</text>
+
+  <!-- Triangle: v0=(169,102), v1=(94,220), v2=(244,220) -->
+  <polygon points="169,102 94,220 244,220" fill="#3b82f6" fill-opacity="0.16" stroke="#2563eb" stroke-width="2.4"/>
+  <circle cx="169" cy="102" r="5" fill="#1d4ed8"/>
+  <circle cx="94" cy="220" r="5" fill="#1d4ed8"/>
+  <circle cx="244" cy="220" r="5" fill="#1d4ed8"/>
+
+  <text x="169" y="92" text-anchor="middle" class="mono" fill="#0f172a">v0</text>
+  <text x="76" y="226" text-anchor="middle" class="mono" fill="#0f172a">v1</text>
+  <text x="262" y="226" text-anchor="middle" class="mono" fill="#0f172a">v2</text>
+
+  <!-- CCW curved arrow in center (169, 178) -->
+  <path d="M 188 164 A 24 24 0 1 0 192 186" fill="none" stroke="#2563eb" stroke-width="2.4" marker-end="url(#arrow-blue)"/>
+  <text x="169" y="182" text-anchor="middle" class="mono" fill="#1d4ed8">表</text>
+  <text x="169" y="250" text-anchor="middle" class="sub">v0 → v1 → v2（反時計回り）</text>
+
+  <!-- Center Arrow -->
+  <line x1="322" y1="150" x2="436" y2="150" stroke="#0f172a" stroke-width="2.5" marker-end="url(#arrow-flow)"/>
+  <rect x="323" y="114" width="114" height="24" rx="12" fill="#dc2626"/>
+  <text x="380" y="130" text-anchor="middle" class="mono" fill="#ffffff">scale(-1,1,1)</text>
+  <text x="380" y="172" text-anchor="middle" class="sub">ミラー反転</text>
+
+  <!-- Right Panel: CW (det < 0) -->
+  <rect x="446" y="20" width="290" height="250" rx="8" class="panel"/>
+  <rect x="506" y="30" width="170" height="24" rx="12" fill="#fee2e2"/>
+  <text x="591" y="46" text-anchor="middle" class="mono" fill="#b91c1c">det(M) &lt; 0（反転）</text>
+  <text x="591" y="72" text-anchor="middle" class="title" fill="#b91c1c">時計回り（CW = 裏！）</text>
+
+  <!-- Mirrored Triangle: v0=(591,102), v2=(516,220), v1=(666,220) -->
+  <polygon points="591,102 516,220 666,220" fill="#ef4444" fill-opacity="0.16" stroke="#dc2626" stroke-width="2.4" stroke-dasharray="6 4"/>
+  <circle cx="591" cy="102" r="5" fill="#b91c1c"/>
+  <circle cx="516" cy="220" r="5" fill="#b91c1c"/>
+  <circle cx="666" cy="220" r="5" fill="#b91c1c"/>
+
+  <text x="591" y="92" text-anchor="middle" class="mono" fill="#0f172a">v0</text>
+  <text x="498" y="226" text-anchor="middle" class="mono" fill="#b91c1c">v2</text>
+  <text x="684" y="226" text-anchor="middle" class="mono" fill="#b91c1c">v1</text>
+
+  <!-- CW curved arrow in center (591, 178) -->
+  <path d="M 572 164 A 24 24 0 1 1 568 186" fill="none" stroke="#dc2626" stroke-width="2.4" marker-end="url(#arrow-red)"/>
+  <text x="591" y="182" text-anchor="middle" class="mono" fill="#b91c1c">裏</text>
+  <text x="591" y="250" text-anchor="middle" class="sub" fill="#b91c1c">v0 → v1 → v2（時計回りに反転）</text>
+</svg>
