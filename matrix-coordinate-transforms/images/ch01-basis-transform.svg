@@ -57,13 +57,13 @@
   <text x="332" y="230" class="math" fill="#475569">x</text>
   <text x="86" y="68" class="math" fill="#475569">y</text>
   <text x="74" y="242" class="sub">0</text>
-  <text x="157" y="243" class="sub">1</text>
+  <text x="163" y="241" class="sub">1</text>
   <text x="73" y="159" class="sub">1</text>
 
   <!-- Left Basis Vectors -->
   <line x1="90" y1="225" x2="156" y2="225" class="vec-i" marker-end="url(#arrow-i)"/>
   <line x1="90" y1="225" x2="90" y2="159" class="vec-j" marker-end="url(#arrow-j)"/>
-  <text x="125" y="246" text-anchor="middle" class="math text-i">i = (1, 0)</text>
+  <text x="122" y="256" text-anchor="middle" class="math text-i">i = (1, 0)</text>
   <text x="100" y="190" class="math text-j">j</text>
   <text x="100" y="205" class="sub text-j">(0, 1)</text>
 
@@ -73,8 +73,8 @@
 
   <!-- Center Arrow -->
   <line x1="368" y1="148" x2="446" y2="148" stroke="#0f172a" stroke-width="2.5" marker-end="url(#arrow-flow)"/>
-  <rect x="382" y="114" width="54" height="24" rx="12" fill="#0f172a"/>
-  <text x="409" y="131" text-anchor="middle" class="mono" fill="#ffffff">× M</text>
+  <rect x="377" y="114" width="64" height="24" rx="12" fill="#0f172a"/>
+  <text x="409" y="131" text-anchor="middle" class="mono" fill="#ffffff">M @ v</text>
   <text x="409" y="170" text-anchor="middle" class="sub">空間を変換</text>
 
   <!-- Right Panel: After Transform -->

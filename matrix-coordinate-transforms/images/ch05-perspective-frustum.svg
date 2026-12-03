@@ -42,12 +42,12 @@
 
   <!-- Far Plane -->
   <line x1="540" y1="56" x2="540" y2="294" stroke="#e11d48" stroke-width="3.5"/>
-  <text x="595" y="80" class="label" fill="#e11d48">Far 面</text>
-  <text x="595" y="97" class="mono" fill="#be123c">z = -far</text>
+  <text x="556" y="80" class="label" fill="#e11d48">Far 面</text>
+  <text x="556" y="97" class="mono" fill="#be123c">z = -far</text>
 
   <!-- fov_y arc at eye -->
   <path d="M 164 157.7 A 66 66 0 0 1 164 192.3" fill="none" stroke="#ea580c" stroke-width="2.4"/>
-  <text x="176" y="169" class="mono" fill="#ea580c">fov_y</text>
+  <text x="176" y="165" class="mono" fill="#ea580c">fov_y</text>
 
   <!-- Visible area caption -->
   <rect x="315" y="148" width="150" height="52" rx="8" fill="#ffffff" fill-opacity="0.88" stroke="#bfdbfe" stroke-width="1.2"/>
@@ -60,9 +60,9 @@
   <text x="86" y="188" text-anchor="end" class="sub">カメラ</text>
 
   <!-- Parameter callout box -->
-  <rect x="572" y="218" width="164" height="66" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
-  <text x="584" y="240" class="mono" fill="#ea580c">fov_y</text>
-  <text x="634" y="240" class="sub">: 垂直視野角</text>
-  <text x="584" y="262" class="mono" fill="#0f172a">aspect</text>
-  <text x="640" y="262" class="sub">: width / height</text>
+  <rect x="558" y="218" width="184" height="66" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="570" y="240" class="mono" fill="#ea580c">fov_y</text>
+  <text x="622" y="240" class="sub">: 垂直視野角</text>
+  <text x="570" y="262" class="mono" fill="#0f172a">aspect</text>
+  <text x="622" y="262" class="sub">: width / height</text>
 </svg>

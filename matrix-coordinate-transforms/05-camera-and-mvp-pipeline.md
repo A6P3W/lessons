@@ -74,7 +74,7 @@
 
 $$V = M_{\text{cam}}^{-1} = \left(T(\text{eye}) R_{\text{cam}}\right)^{-1} = R_{\text{cam}}^{-1} T(\text{eye})^{-1} = R_{\text{cam}}^{T} T(-\text{eye})$$
 
-回転行列は直交行列なので、逆行列は単なる **転置 $R\_{\text{cam}}^T$** で求まります！
+回転行列は直交行列なので、逆行列は単なる **転置 $R_{\text{cam}}^T$** で求まります！
 
 ### 外積でカメラの正規直交基底を作る
 

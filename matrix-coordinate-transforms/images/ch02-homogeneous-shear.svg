@@ -35,8 +35,8 @@
   <text x="336" y="224" class="math" fill="#475569">x</text>
   <text x="81" y="64" class="math" fill="#475569">w</text>
 
-  <!-- w=1 slice -->
-  <rect x="85" y="122" width="235" height="98" fill="#3b82f6" fill-opacity="0.06"/>
+  <!-- w=1 slice & corresponding rectangle highlight (between x=130 and x=215) -->
+  <rect x="130" y="122" width="85" height="98" fill="#3b82f6" fill-opacity="0.10"/>
   <line x1="85" y1="122" x2="325" y2="122" class="plane"/>
   <text x="35" y="126" class="mono" fill="#2563eb">w = 1</text>
   <text x="35" y="224" class="mono" fill="#475569">w = 0</text>
@@ -93,7 +93,8 @@
   <circle cx="625" cy="122" r="5" fill="#e11d48"/>
   <circle cx="710" cy="122" r="5" fill="#e11d48"/>
 
-  <!-- Origin unchanged -->
+  <!-- Origin & w=0 axis unchanged -->
+  <line x1="515" y1="220" x2="758" y2="220" stroke="#0f172a" stroke-width="2.4" stroke-opacity="0.35"/>
   <circle cx="515" cy="220" r="4.5" fill="#0f172a"/>
-  <text x="524" y="242" class="sub" font-weight="700" fill="#0f172a">原点 (w = 0) は動いていない！</text>
+  <text x="524" y="242" class="sub" font-weight="700" fill="#0f172a">w = 0 上（原点・方向ベクトル）は動かない！</text>
 </svg>

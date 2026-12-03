@@ -24,8 +24,8 @@
   <rect x="4" y="4" width="492" height="272" rx="12" class="bg"/>
   <text x="250" y="34" text-anchor="middle" class="title">右手系 3D 座標軸（OpenGL / GLM 標準）</text>
 
-  <!-- Subtle floor plane hint -->
-  <polygon points="150,210 315,210 375,150 210,150" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 3"/>
+  <!-- Subtle floor plane hint (X-Z plane centered at origin 230,175, parallel to X and Z axes) -->
+  <polygon points="105,206.5 275,206.5 355,143.5 185,143.5" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 3"/>
 
   <!-- Origin = (230, 175) -->
   <!-- -Z (Forward / Depth) -->
