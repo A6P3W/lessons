@@ -1,80 +1,148 @@
 """
 演習03: 3D座標変換・TRS・親子階層・ジンバルロック（解答コード）
+
+実行:
+    python ./exercises/ex03-3d-trs-hierarchy/solution.py
 """
 
 import numpy as np
 
 
-def translate_3d(x: float, y: float, z: float) -> np.ndarray:
-    return np.array(
-        [[1.0, 0.0, 0.0, x], [0.0, 1.0, 0.0, y], [0.0, 0.0, 1.0, z], [0.0, 0.0, 0.0, 1.0]],
-        dtype=float,
-    )
+def task1():
+    print("=== 課題 1: 3D基本変換行列と TRS 合成 ===")
+    v_x = np.array([1.0, 0.0, 0.0, 1.0])
+    v_y = np.array([0.0, 1.0, 0.0, 1.0])
+    v_z = np.array([0.0, 0.0, 1.0, 1.0])
+    p = np.array([1.0, 0.0, 0.0, 1.0])
+
+    rad = np.deg2rad(90.0)
+    c, s = np.cos(rad), np.sin(rad)
+
+    Rx90 = np.array([
+        [1.0, 0.0, 0.0, 0.0],
+        [0.0,   c,  -s, 0.0],
+        [0.0,   s,   c, 0.0],
+        [0.0, 0.0, 0.0, 1.0],
+    ])
+    print("Rx(90°) @ +Y:", np.round((Rx90 @ v_y)[:3], 6) + 0.0)
+
+    Ry90 = np.array([
+        [  c, 0.0,   s, 0.0],
+        [0.0, 1.0, 0.0, 0.0],
+        [ -s, 0.0,   c, 0.0],
+        [0.0, 0.0, 0.0, 1.0],
+    ])
+    print("Ry(90°) @ +Z:", np.round((Ry90 @ v_z)[:3], 6) + 0.0)
+
+    Rz90 = np.array([
+        [  c,  -s, 0.0, 0.0],
+        [  s,   c, 0.0, 0.0],
+        [0.0, 0.0, 1.0, 0.0],
+        [0.0, 0.0, 0.0, 1.0],
+    ])
+    print("Rz(90°) @ +X:", np.round((Rz90 @ v_x)[:3], 6) + 0.0)
+
+    T = np.array([
+        [1.0, 0.0, 0.0, 10.0],
+        [0.0, 1.0, 0.0, 20.0],
+        [0.0, 0.0, 1.0, 30.0],
+        [0.0, 0.0, 0.0,  1.0],
+    ])
+    S = np.array([
+        [2.0, 0.0, 0.0, 0.0],
+        [0.0, 1.0, 0.0, 0.0],
+        [0.0, 0.0, 1.0, 0.0],
+        [0.0, 0.0, 0.0, 1.0],
+    ])
+    M_trs = T @ Rz90 @ S
+    print("TRS @ [1, 0, 0]:", np.round((M_trs @ p)[:3], 6) + 0.0)
 
 
-def scale_3d(sx: float, sy: float, sz: float) -> np.ndarray:
-    return np.array(
-        [[sx, 0.0, 0.0, 0.0], [0.0, sy, 0.0, 0.0], [0.0, 0.0, sz, 0.0], [0.0, 0.0, 0.0, 1.0]],
-        dtype=float,
-    )
+def task2():
+    print("=== 課題 2: ロボット腕の親子階層（シーングラフ） ===")
+    origin = np.array([0.0, 0.0, 0.0, 1.0])
+    angle_patterns = [(0.0, 0.0), (90.0, 0.0), (90.0, -90.0)]
+
+    for shoulder_z, elbow_z in angle_patterns:
+        print(f"--- パターン: shoulder={shoulder_z:g}°, elbow={elbow_z:g}° ---")
+
+        M_body = np.array([
+            [1.0, 0.0, 0.0, 1.0],
+            [0.0, 1.0, 0.0, 2.0],
+            [0.0, 0.0, 1.0, 0.0],
+            [0.0, 0.0, 0.0, 1.0],
+        ])
+
+        rad_s = np.deg2rad(shoulder_z)
+        cs, ss = np.cos(rad_s), np.sin(rad_s)
+        M_shoulder_local = np.array([
+            [ cs, -ss, 0.0, 0.5],
+            [ ss,  cs, 0.0, 1.0],
+            [0.0, 0.0, 1.0, 0.0],
+            [0.0, 0.0, 0.0, 1.0],
+        ])
+        M_shoulder = M_body @ M_shoulder_local
+
+        rad_e = np.deg2rad(elbow_z)
+        ce, se = np.cos(rad_e), np.sin(rad_e)
+        M_elbow_local = np.array([
+            [ ce, -se, 0.0, 1.0],
+            [ se,  ce, 0.0, 0.0],
+            [0.0, 0.0, 1.0, 0.0],
+            [0.0, 0.0, 0.0, 1.0],
+        ])
+        M_elbow = M_shoulder @ M_elbow_local
+
+        M_hand_local = np.array([
+            [1.0, 0.0, 0.0, 0.8],
+            [0.0, 1.0, 0.0, 0.0],
+            [0.0, 0.0, 1.0, 0.0],
+            [0.0, 0.0, 0.0, 1.0],
+        ])
+        M_hand = M_elbow @ M_hand_local
+
+        print("  Body:    ", np.round((M_body @ origin)[:3], 6) + 0.0)
+        print("  Shoulder:", np.round((M_shoulder @ origin)[:3], 6) + 0.0)
+        print("  Elbow:   ", np.round((M_elbow @ origin)[:3], 6) + 0.0)
+        print("  Hand:    ", np.round((M_hand @ origin)[:3], 6) + 0.0)
 
 
-def rotate_x(deg: float) -> np.ndarray:
-    rad = np.deg2rad(deg)
-    c, s = float(np.cos(rad)), float(np.sin(rad))
-    return np.array(
-        [[1.0, 0.0, 0.0, 0.0], [0.0, c, -s, 0.0], [0.0, s, c, 0.0], [0.0, 0.0, 0.0, 1.0]],
-        dtype=float,
-    )
+def task3():
+    print("=== 課題 3: ジンバルロックの数値再現 ===")
+    cases = [(30.0, 90.0, 0.0), (0.0, 90.0, -30.0)]  # (yaw, pitch, roll)
+
+    for yaw, pitch, roll in cases:
+        print(f"--- yaw={yaw:g}°, pitch={pitch:g}°, roll={roll:g}° ---")
+
+        ry, rx, rz = np.deg2rad([yaw, pitch, roll])
+        cy, sy = np.cos(ry), np.sin(ry)
+        cx, sx = np.cos(rx), np.sin(rx)
+        cz, sz = np.cos(rz), np.sin(rz)
+
+        Ry = np.array([
+            [ cy, 0.0,  sy, 0.0],
+            [0.0, 1.0, 0.0, 0.0],
+            [-sy, 0.0,  cy, 0.0],
+            [0.0, 0.0, 0.0, 1.0],
+        ])
+        Rx = np.array([
+            [1.0, 0.0, 0.0, 0.0],
+            [0.0,  cx, -sx, 0.0],
+            [0.0,  sx,  cx, 0.0],
+            [0.0, 0.0, 0.0, 1.0],
+        ])
+        Rz = np.array([
+            [ cz, -sz, 0.0, 0.0],
+            [ sz,  cz, 0.0, 0.0],
+            [0.0, 0.0, 1.0, 0.0],
+            [0.0, 0.0, 0.0, 1.0],
+        ])
+        R_yxz = Ry @ Rx @ Rz
+
+        print(np.round(R_yxz[:3, :3], 6) + 0.0)
 
 
-def rotate_y(deg: float) -> np.ndarray:
-    rad = np.deg2rad(deg)
-    c, s = float(np.cos(rad)), float(np.sin(rad))
-    return np.array(
-        [[c, 0.0, s, 0.0], [0.0, 1.0, 0.0, 0.0], [-s, 0.0, c, 0.0], [0.0, 0.0, 0.0, 1.0]],
-        dtype=float,
-    )
-
-
-def rotate_z(deg: float) -> np.ndarray:
-    rad = np.deg2rad(deg)
-    c, s = float(np.cos(rad)), float(np.sin(rad))
-    return np.array(
-        [[c, -s, 0.0, 0.0], [s, c, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]],
-        dtype=float,
-    )
-
-
-def trs_matrix(
-    translation: tuple[float, float, float] = (0.0, 0.0, 0.0),
-    euler_xyz_deg: tuple[float, float, float] = (0.0, 0.0, 0.0),
-    scale: tuple[float, float, float] = (1.0, 1.0, 1.0),
-) -> np.ndarray:
-    tx, ty, tz = translation
-    rx, ry, rz = euler_xyz_deg
-    sx, sy, sz = scale
-    return translate_3d(tx, ty, tz) @ (rotate_z(rz) @ rotate_y(ry) @ rotate_x(rx)) @ scale_3d(sx, sy, sz)
-
-
-# 課題 1
-print(np.round((rotate_x(90.0) @ np.array([0.0, 1.0, 0.0, 1.0]))[:3], 6))
-print(np.round((rotate_y(90.0) @ np.array([0.0, 0.0, 1.0, 1.0]))[:3], 6))
-print(np.round((rotate_z(90.0) @ np.array([1.0, 0.0, 0.0, 1.0]))[:3], 6))
-M_trs = trs_matrix(translation=(10.0, 20.0, 30.0), euler_xyz_deg=(0.0, 0.0, 90.0), scale=(2.0, 1.0, 1.0))
-print(np.round((M_trs @ np.array([1.0, 0.0, 0.0, 1.0]))[:3], 6))
-
-# 課題 2
-origin = np.array([0.0, 0.0, 0.0, 1.0])
-for shoulder_z, elbow_z in [(0.0, 0.0), (90.0, 0.0), (90.0, -90.0)]:
-    M_body = trs_matrix(translation=(1.0, 2.0, 0.0))
-    M_shoulder = M_body @ trs_matrix(translation=(0.5, 1.0, 0.0), euler_xyz_deg=(0.0, 0.0, shoulder_z))
-    M_elbow = M_shoulder @ trs_matrix(translation=(1.0, 0.0, 0.0), euler_xyz_deg=(0.0, 0.0, elbow_z))
-    M_hand = M_elbow @ trs_matrix(translation=(0.8, 0.0, 0.0))
-    for mat in (M_body, M_shoulder, M_elbow, M_hand):
-        print(np.round((mat @ origin)[:3], 6))
-
-# 課題 3
-for yaw, pitch, roll in [(30.0, 90.0, 0.0), (0.0, 90.0, -30.0)]:
-    R_yxz = rotate_y(yaw) @ rotate_x(pitch) @ rotate_z(roll)
-    print(np.round(R_yxz[:3, :3], 6))
+if __name__ == "__main__":
+    for task in (task1, task2, task3):
+        task()
+        print()

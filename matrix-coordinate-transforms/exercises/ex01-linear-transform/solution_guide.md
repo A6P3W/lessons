@@ -10,74 +10,73 @@
 
 この演習の核心は、すべて **「2×2行列の1列目＝$\mathbf{i}$ の行き先、2列目＝$\mathbf{j}$ の行き先」** という1点に集約されます。
 
-- **課題1**: 渡された2本のベクトルを **縦（列）に並べる** だけで変換行列が完成する。
-- **課題2**: 拡大縮小も回転も、「$\mathbf{i}=[1,0]^T$ と $\mathbf{j}=[0,1]^T$ が変換後にどこへ移るか」をそのまま列に配置すればよい。
-- **課題3**: 列ベクトル流儀では **右から左** に適用されるため、「拡大 → 回転」は `R @ S`、「回転 → 拡大」は `S @ R` になる。
+- **課題 1（`task1`）**: 渡された2本のベクトルを **縦（列）に並べる** だけで変換行列が完成する。
+- **課題 2（`task2`）**: 拡大縮小も回転も、「$\mathbf{i}=[1,0]^T$ と $\mathbf{j}=[0,1]^T$ が変換後にどこへ移るか」をそのまま列に配置すればよい。
+- **課題 3（`task3`）**: 列ベクトル流儀では **右から左** に適用されるため、「拡大 → 回転」は `R @ S`、「回転 → 拡大」は `S @ R` になる。
 
 ---
 
 ## 📝 コードのステップ解説
 
-### 課題 1: `matrix_from_basis(i_hat, j_hat)`
+### 課題 1（`task1`）: 基底ベクトルから変換行列を組み立てる
 
 ```python
-def matrix_from_basis(i_hat: np.ndarray, j_hat: np.ndarray) -> np.ndarray:
-    i_vec = np.asarray(i_hat, dtype=float)
-    j_vec = np.asarray(j_hat, dtype=float)
-    if i_vec.shape != (2,) or j_vec.shape != (2,):
-        raise ValueError("i_hat と j_hat は長さ2の1次元ベクトルである必要があります。")
-    return np.column_stack([i_vec, j_vec])
+M = np.column_stack([i_hat, j_hat])
+v1_after = M @ v1
 ```
 
-- `np.asarray(..., dtype=float)` を使うことで、呼び出し側が Python のリスト `[2, 1]` や整数配列を渡しても安全に `float64` の NumPy 配列へ統一できます。
-- `np.column_stack([i_vec, j_vec])` は、長さ 2 の 1D 配列2本をそれぞれ **列** として横に並べ、shape `(2, 2)` の行列を作ります。
-  - `i_hat = [2, 1]`, `j_hat = [-1, 3]` の場合、構築される行列は次のようになります。
-    $$
-    M = \begin{bmatrix} 2 & -1 \\ 1 & 3 \end{bmatrix}
-    $$
-- これに `v = [3, 2]` を掛けると、$3\begin{bmatrix}2\\1\end{bmatrix} + 2\begin{bmatrix}-1\\3\end{bmatrix} = \begin{bmatrix}4\\9\end{bmatrix}$ となり、基底の線形結合と完全に一致します。
+- `np.column_stack([i_hat, j_hat])` は、長さ 2 のベクトル2本をそれぞれ **列** として横に並べ、2×2 行列を作ります（直接 `np.array([[i_hat[0], j_hat[0]], [i_hat[1], j_hat[1]]])` と書いても同じ結果になります）。
+- `i_hat = [2, 1]`, `j_hat = [-1, 3]` の場合、構築される行列は次のようになります。
+  $$
+  M = \begin{bmatrix} 2 & -1 \\ 1 & 3 \end{bmatrix}
+  $$
+- これに `v1 = [3, 2]` を掛けると、$3\begin{bmatrix}2\\1\end{bmatrix} + 2\begin{bmatrix}-1\\3\end{bmatrix} = \begin{bmatrix}4\\9\end{bmatrix}$ となり、基底の線形結合と完全に一致します。
 
 ---
 
-### 課題 2: `scale_2d(sx, sy)` と `rotate_2d(deg)`
+### 課題 2（`task2`）: 2D拡大縮小行列と2D回転行列
 
 ```python
-def scale_2d(sx: float, sy: float) -> np.ndarray:
-    return np.array(
-        [
-            [sx, 0.0],
-            [0.0, sy],
-        ],
-        dtype=float,
-    )
+S = np.array([[2.0, 0.0], [0.0, 3.0]])
 
+rad90 = np.deg2rad(90.0)
+R90 = np.array([
+    [np.cos(rad90), -np.sin(rad90)],
+    [np.sin(rad90),  np.cos(rad90)],
+])
 
-def rotate_2d(deg: float) -> np.ndarray:
-    rad = np.deg2rad(deg)
-    c = float(np.cos(rad))
-    s = float(np.sin(rad))
-    return np.array(
-        [
-            [c, -s],
-            [s, c],
-        ],
-        dtype=float,
-    )
+rad45 = np.deg2rad(45.0)
+R45 = np.array([
+    [np.cos(rad45), -np.sin(rad45)],
+    [np.sin(rad45),  np.cos(rad45)],
+])
 ```
 
-- **`scale_2d`**: 対角成分に倍率を置くだけです。$\mathbf{i} \to [s_x, 0]^T$、$\mathbf{j} \to [0, s_y]^T$ なので、`[[sx, 0], [0, sy]]` になります。
-- **`rotate_2d`**:
+- **拡大縮小行列 `S`**: 対角成分に倍率を置くだけです。$\mathbf{i} \to [2, 0]^T$、$\mathbf{j} \to [0, 3]^T$ なので、`[[2.0, 0.0], [0.0, 3.0]]` になります。
+- **回転行列 `R90`, `R45`**:
   1. `np.deg2rad(deg)` で度数法をラジアンへ変換します。
   2. 反時計回りに $\theta$ 回転すると、$\mathbf{i} \to [\cos\theta, \sin\theta]^T$、$\mathbf{j} \to [-\sin\theta, \cos\theta]^T$ となるため、これらを1列目・2列目に並べます。
-  3. 実際、`deg = 90.0` のとき `c ≈ 0, s = 1` となり、$\begin{bmatrix}0 & -1\\1 & 0\end{bmatrix}$ となって `[1, 0] → [0, 1]`、`[0, 1] → [-1, 0]` が得られます。
+  3. 実際、$90^\circ$ のとき $\cos 90^\circ \approx 0, \sin 90^\circ = 1$ となり、$\begin{bmatrix}0 & -1\\1 & 0\end{bmatrix}$ となって `[1, 0] → [0, 1]`、`[0, 1] → [-1, 0]` が得られます。
 
 ---
 
-### 課題 3: 非可換性の検証（`R @ S @ v` vs `S @ R @ v`）
+### 課題 3（`task3`）: 行列積の非可換性の検証
 
-点 `v = [2, 0]` に対して、`S = scale_2d(2.0, 1.0)` と `R = rotate_2d(90.0)` の適用順序を変えたときの動きを追ってみましょう。
+```python
+S = np.array([[2.0, 0.0], [0.0, 1.0]])
+rad90 = np.deg2rad(90.0)
+R = np.array([
+    [np.cos(rad90), -np.sin(rad90)],
+    [np.sin(rad90),  np.cos(rad90)],
+])
 
-1. **順序A: 拡大 → 回転（`R @ S @ v`）**
+scale_then_rotate = (R @ S) @ v3
+rotate_then_scale = (S @ R) @ v3
+```
+
+点 `v3 = [2, 0]` に対して、適用順序を変えたときの動きを追ってみましょう。
+
+1. **順序A: 拡大 → 回転（`(R @ S) @ v3`）**
    - まず `S` で X座標が 2 倍になる：`[2, 0] → [4, 0]`
    - 次に `R` で反時計回りに 90 度回転する：`[4, 0] → [0, 4]`
    - 合成行列 `R @ S` は次のようになります。
@@ -86,7 +85,7 @@ def rotate_2d(deg: float) -> np.ndarray:
      $$
      1列目が `[0, 2]`（元のX軸が長さ2のまま上を向いた）になっていることがわかります。
 
-2. **順序B: 回転 → 拡大（`S @ R @ v`）**
+2. **順序B: 回転 → 拡大（`(S @ R) @ v3`）**
    - まず `R` で反時計回りに 90 度回転する：`[2, 0] → [0, 2]`
    - 次に `S` で X座標を 2 倍にするが、この時点で X座標は `0` なので変わらず **`[0, 2]`** のまま！
    - 合成行列 `S @ R` は次のようになります。
@@ -111,27 +110,27 @@ NumPy で `M * v` や `R * S` と書くと、**行列積ではなく要素ごと
 
 `np.cos(90.0)` は「90度」ではなく **「90ラジアン（約5156度）」** のコサインを計算してしまい、`-0.448...` という謎の値が返ります。
 
-- **対策**: 関数の引数名に `deg` や `rad` と単位を明記し、三角関数に渡す直前で必ず `np.deg2rad(deg)` を挟む。
+- **対策**: 三角関数に渡す直前で必ず `np.deg2rad(...)` を挟む。
 
 ### 3. 列と行の並べ間違い（`np.array([i_hat, j_hat])` の罠）
 
 `np.array([i_hat, j_hat])` と書くと、`i_hat` が **第1行**、`j_hat` が **第2行** になってしまいます（転置された行列になる）。
 
-- **対策**: 列ベクトル流儀で基底を並べるときは **`np.column_stack([i_hat, j_hat])`** を使う（または `np.array([i_hat, j_hat], dtype=float).T` と明示的に転置する）。
+- **対策**: 列ベクトル流儀で基底を並べるときは **`np.column_stack([i_hat, j_hat])`** を使う（または `np.array([i_hat, j_hat]).T` と明示的に転置する）。
 
 ### 4. 浮動小数点誤差による `6.12e-17` 表示
 
-`np.cos(np.deg2rad(90.0))` は厳密な `0.0` ではなく `6.123233995736766e-17` になります。そのため `R90 @ v == [0, 1]` のような厳密比較は偽になり、そのまま `print` すると `6.12e-17` のように見えます。
+`np.cos(np.deg2rad(90.0))` は厳密な `0.0` ではなく `6.123233995736766e-17` になります。そのまま `print` すると `6.12e-17` のように見えます。
 
-- **対策**: 出力を見やすくしたいときは **`np.round(x, 6)`** を通し、コード上で数値比較を行う場合は `==` ではなく誤差許容付きの **`np.allclose(a, b)`** を使う。
+- **対策**: 出力を見やすくしたいときは **`np.round(x, 6)`** を通す。
 
 ---
 
 ## 🚀 発展チャレンジ（任意）
 
-余裕があれば、次のことも試してみてください。
+余裕があれば、`starter.py` の値を自由に書き換えて次のことも試してみてください。
 
-1. `rotate_2d(30.0) @ rotate_2d(60.0)` の結果と `rotate_2d(90.0)` を出力して一致することを確認してみる（**2D回転同士は可換**であり、角度の足し算になる！）。
-2. `rotate_2d(theta) @ rotate_2d(-theta)` が単位行列 `np.eye(2)` になることを確認してみる（逆回転＝逆行列であり、回転行列では転置 `R.T` と一致する）。
+1. `task2` で角度を $30^\circ$ や $60^\circ$ に変え、`R(30°) @ R(60°)` と `R(90°)` の結果を比べてみる（**2D回転同士は可換**であり、角度の足し算になる！）。
+2. `R(45°) @ R(-45°)` を計算して単位行列 `np.eye(2)` になることを確認してみる（逆回転＝逆行列であり、回転行列では転置 `R.T` と一致する）。
 
 [← 問題文に戻る](./problem.md) | [演習一覧](../README.md) | [第2章へ →](../../02-2d-homogeneous-coords.md)

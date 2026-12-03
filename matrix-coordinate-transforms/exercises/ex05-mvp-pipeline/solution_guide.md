@@ -2,7 +2,7 @@
 
 # 演習05 解答解説: MVPパイプラインとカメラ投影の実装
 
-完全な模範解答コードは [solution.py](./solution.py) を参照してください。
+完全な模範解答コードは [`solution.py`](./solution.py) を参照してください。
 
 ---
 
@@ -10,64 +10,66 @@
 
 3D空間と2D画面の相互変換は、**「今どの座標空間にいるのか」** を常に意識すれば迷わずに実装できます。
 
-| 課題                             | 変換の方向                    | 核となる数式・考え方                                                                       |
-| -------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------ |
-| **課題1a: `look_at`**            | ワールド → ビュー             | カメラの3軸 `r, u, -f` を外積で作り、$V = R_{\text{cam}}^T T(-\text{eye})$ を構成          |
-| **課題1b: `perspective`**        | ビュー → クリップ             | 視野角からスケール $s = 1 / \tan(\text{fov}_y / 2)$ を求め、第4行に `(0, 0, -1, 0)` を置く |
-| **課題2: `project_point`**       | ローカル → スクリーン         | `p_clip = MVP @ p` → **透視除算 `p_clip[:3] / p_clip[3]`** → Viewport（Y反転）             |
-| **課題3: `screen_to_world_ray`** | スクリーン → ワールド（レイ） | スクリーン → NDC（Near/Farの2点） → `(P @ V)⁻¹` → **`w` で割る** → 差分で方向ベクトル      |
+| 課題                  | 変換の方向                    | 核となる数式・考え方                                                                      |
+| --------------------- | ----------------------------- | ----------------------------------------------------------------------------------------- |
+| **課題 1（`task1`）** | ワールド → ビュー → クリップ  | カメラの3軸 `r, u, -f` から $V = R_{\text{cam}}^T T(-\text{eye})$、視野角から透視投影 $P$ |
+| **課題 2（`task2`）** | ローカル → スクリーン         | `p_clip = MVP @ p` → **透視除算 `p_clip[:3] / p_clip[3]`** → Viewport（Y反転）            |
+| **課題 3（`task3`）** | スクリーン → ワールド（レイ） | スクリーン → NDC（Near/Farの2点） → `(P @ V)⁻¹` → **`w` で割る** → 差分で方向ベクトル     |
 
 ---
 
 ## 2. コードのステップ解説
 
-### 課題1: `look_at` と `perspective`
+### 課題 1（`task1`）: LookAt 行列 `V` と透視投影行列 `P`
 
-#### `look_at(eye, target, up)`
+#### LookAt 行列 `V`
 
 ```python
-f = normalize(target - eye)          # 前方（視線方向）。ビュー空間では -Z 向き
-r = normalize(np.cross(f, up))       # 右方向（+X 軸）
-u = np.cross(r, f)                   # 正確な上方向（+Y 軸）
+f = (TARGET - EYE) / np.linalg.norm(TARGET - EYE)
+r = np.cross(f, UP)
+r = r / np.linalg.norm(r)
+u = np.cross(r, f)
 
-view = np.eye(4, dtype=np.float64)
-view[0, :3] = r
-view[1, :3] = u
-view[2, :3] = -f
-view[0, 3] = -float(np.dot(r, eye))
-view[1, 3] = -float(np.dot(u, eye))
-view[2, 3] = float(np.dot(f, eye))
+V = np.eye(4)
+V[0, :3] = r
+V[1, :3] = u
+V[2, :3] = -f
+V[0, 3] = -np.dot(r, EYE)
+V[1, 3] = -np.dot(u, EYE)
+V[2, 3] = np.dot(f, EYE)
 ```
 
 - **なぜ `u = np.cross(r, f)` を再計算するのか？**
-  呼び出し側が渡す `up` は通常ワールドの真上 `(0, 1, 0)` であり、カメラが斜め下を見ている今回の設定（`eye=(0,2,5) -> target=(0,0,0)`）では `f` と直交していません。`r = normalize(f × up)` で水平な右軸を作ってから `u = r × f` を計算し直すことで、完全な正規直交基底が完成します。
+  `UP` はワールドの真上 `(0, 1, 0)` であり、カメラが斜め下を見ている今回の設定（`EYE=(0, 2, 5) -> TARGET=(0, 0, 0)`）では `f` と直交していません。`r = normalize(f × UP)` で水平な右軸を作ってから `u = r × f` を計算し直すことで、完全な正規直交基底が完成します。
 - **第4列の符号**：
   平行移動 $T(-\text{eye})$ を先に行い、その後に回転 $R_{\text{cam}}^T$ を掛けるため、平行移動成分は $R_{\text{cam}}^T (-\text{eye})$ となります。3行目は `-f` なので、`(-f) · (-eye) = +(f · eye)` とプラス符号になります。
 
-#### `perspective(fov_y_deg, aspect, near, far)`
+#### 透視投影行列 `P`
 
 ```python
-f_scale = 1.0 / np.tan(np.radians(fov_y_deg) / 2.0)
-
-proj = np.zeros((4, 4), dtype=np.float64)
-proj[0, 0] = f_scale / aspect
-proj[1, 1] = f_scale
-proj[2, 2] = -(far + near) / (far - near)
-proj[2, 3] = -(2.0 * far * near) / (far - near)
-proj[3, 2] = -1.0
+aspect = WIDTH / HEIGHT
+f_scale = 1.0 / np.tan(np.deg2rad(FOV_Y_DEG) / 2.0)
+P = np.zeros((4, 4))
+P[0, 0] = f_scale / aspect
+P[1, 1] = f_scale
+P[2, 2] = -(FAR + NEAR) / (FAR - NEAR)
+P[2, 3] = -(2.0 * FAR * NEAR) / (FAR - NEAR)
+P[3, 2] = -1.0
 ```
 
-- `proj[3, 3]` は **`0.0`**（`np.zeros` で初期化済み）である点に注意してください。単位行列から作り始めて `proj[3, 3] = 1.0` が残ってしまうと、$w_{\text{clip}} = -z + 1$ となり遠近法が狂います。
+- `P[3, 3]` は **`0.0`**（`np.zeros` で初期化済み）である点に注意してください。単位行列から作り始めて `P[3, 3] = 1.0` が残ってしまうと、$w_{\text{clip}} = -z + 1$ となり遠近法が狂います。
 
 ---
 
-### 課題2: `project_point`（World-to-Screen）と実行結果の読み解き
+### 課題 2（`task2`）: MVP パイプライン & World-to-Screen
 
 ```python
-p_clip = mvp @ np.array([*point_local, 1.0], dtype=float)
+MVP = P @ V @ np.eye(4)
+
+p_clip = MVP @ np.array([*pt, 1.0])
 ndc = p_clip[:3] / p_clip[3]
-sx = float((ndc[0] + 1.0) * 0.5 * width)
-sy = float((1.0 - ndc[1]) * 0.5 * height)
+sx = (ndc[0] + 1.0) * 0.5 * WIDTH
+sy = (1.0 - ndc[1]) * 0.5 * HEIGHT
 ```
 
 実行結果を見ると、遠近法がくっきり表れています。
@@ -80,34 +82,29 @@ sy = float((1.0 - ndc[1]) * 0.5 * height)
 
 ---
 
-### 課題3: `screen_to_world_ray`（Screen-to-World レイ）
+### 課題 3（`task3`）: Screen-to-World レイ（逆投影）
 
 ```python
-x_ndc = (2.0 * sx / width) - 1.0
-y_ndc = 1.0 - (2.0 * sy / height)
+inv_vp = np.linalg.inv(P @ V)
 
-p_near_ndc = np.array([x_ndc, y_ndc, -1.0, 1.0], dtype=np.float64)
-p_far_ndc = np.array([x_ndc, y_ndc, 1.0, 1.0], dtype=np.float64)
+x_ndc = (2.0 * sx / WIDTH) - 1.0
+y_ndc = 1.0 - (2.0 * sy / HEIGHT)
 
-inv_vp = np.linalg.inv(proj @ view)
-p_near_h = inv_vp @ p_near_ndc
-p_far_h = inv_vp @ p_far_ndc
+p_near_h = inv_vp @ np.array([x_ndc, y_ndc, -1.0, 1.0])
+p_far_h = inv_vp @ np.array([x_ndc, y_ndc, 1.0, 1.0])
+p_near = p_near_h[:3] / p_near_h[3]
+p_far = p_far_h[:3] / p_far_h[3]
 
-p_near_world = p_near_h[:3] / p_near_h[3]
-p_far_world = p_far_h[:3] / p_far_h[3]
-
-ray_origin = p_near_world
-ray_dir = normalize(p_far_world - p_near_world)
+ray_origin = p_near
+ray_dir = (p_far - p_near) / np.linalg.norm(p_far - p_near)
 ```
 
-- 画面中央 `(640, 360)` を与えると、`ray_dir` は `[0.0, -0.371391, -0.928477]` となり、`normalize(target - eye)` と小数点以下まで完全一致します。
-- 画面右上 `(960, 180)` から飛ばしたレイ上の任意の点（距離 `5.0` 先）を `project_point` に通すと、再び `(960.00, 180.00)` に戻ります。**「逆変換した結果を順変換して元に戻るか（ラウンドトリップテスト）」** は、3D数学のバグを潰す最強の単体テスト手法です。
+- 画面中央 `(640, 360)` を与えると、`center_dir` は `[0.0, -0.371391, -0.928477]` となり、カメラの視線方向 `cam_forward` と小数点以下まで完全一致します。
+- 画面右上 `(960, 180)` から飛ばしたレイ上の点（距離 `5.0` 先）を再び `P @ V` で投影すると、元の `(960.00, 180.00)` に戻ります。**「逆変換した結果を順変換して元に戻るか（ラウンドトリップ確認）」** は、3D数学のバグを潰す最強の検証手法です。
 
 ---
 
 ## 3. よくある間違い・注意点（Gotchas）
-
-実務のゲーム開発や演習で特につまずきやすい落とし穴をまとめました。
 
 ### Gotcha 1: 透視除算（`/ w`）の忘れ
 
@@ -116,22 +113,19 @@ ray_dir = normalize(p_far_world - p_near_world)
 
 ### Gotcha 2: Viewport 変換での Y軸上下反転忘れ
 
-- OpenGL の NDC は **上が `+1`、下が `-1`** ですが、ウィンドウ座標（マウスカーソルやUI配置）は **上が `0`、下が `height`** です。
-- `sy = (ndc[1] + 1.0) * 0.5 * height` と書いてしまうと、画面の上下が真っ逆さまになり、頭上HPバーが足元の下に飛んでいきます。正しくは `sy = (1.0 - ndc[1]) * 0.5 * height` です。
+- OpenGL の NDC は **上が `+1`、下が `-1`** ですが、ウィンドウ座標（マウスカーソルやUI配置）は **上が `0`、下が `HEIGHT`** です。
+- `sy = (ndc[1] + 1.0) * 0.5 * HEIGHT` と書いてしまうと画面の上下が真っ逆さまになります。正しくは `sy = (1.0 - ndc[1]) * 0.5 * HEIGHT` です。
 
-### Gotcha 3: `eye` と `target` が一致・近すぎる、または真上／真下を向いて外積がゼロになる
+### Gotcha 3: `EYE` と `TARGET` が一致・近すぎる、または真上／真下を向いて外積がゼロになる
 
-- **`eye == target`**：`target - eye` がゼロベクトルになり、`normalize` でゼロ除算（`NaN`）が発生します。
-- **カメラが真上 `(0, 1, 0)` または真下 `(0, -1, 0)` を向いたとき**：視線 `f` と `up = (0, 1, 0)` が平行になるため、外積 `np.cross(f, up)` が **ゼロベクトル** になり、カメラが一瞬で消滅（`NaN`）します！
-- **実務での対策**：
-  - FPS/TPSカメラではピッチ角（見上げ・見下げ角）を **`[-89°, +89°]` にクランプ** するのが定番です。
-  - ツール用カメラなど真上を向く必要がある場合は、`|dot(f, up)| > 0.999` のときだけ代替の `up`（例：`(0, 0, 1)`）に切り替えます。
+- **`EYE == TARGET`**：`TARGET - EYE` がゼロベクトルになり、正規化でゼロ除算（`NaN`）が発生します。
+- **カメラが真上 `(0, 1, 0)` または真下 `(0, -1, 0)` を向いたとき**：視線 `f` と `UP = (0, 1, 0)` が平行になるため、外積 `np.cross(f, UP)` が **ゼロベクトル** になり、カメラが一瞬で消滅（`NaN`）します。
+- **実務での対策**：FPS/TPSカメラではピッチ角を **`[-89°, +89°]` にクランプ** するか、`|dot(f, UP)| > 0.999` のときだけ代替の `UP` に切り替えます。
 
 ### Gotcha 4: カメラの背後にある点をそのまま画面に投影してしまう
 
 - 敵がカメラの後ろにいるとき、ビュー空間の `z` は正（`z > 0`）になり、`w_clip = -z < 0` になります。
-- そのまま `p_clip[:3] / w_clip` を計算すると、符号が反転して **画面の前方に偽の座標が出現** します。
-- 頭上HPバーやマーカーを実装するときは、必ず **`w_clip > 0`（かつ画面内 `-1 <= x_ndc, y_ndc, z_ndc <= 1`）** をチェックして、背後のオブジェクトは非表示にしましょう。
+- そのまま `p_clip[:3] / w_clip` を計算すると符号が反転し、**画面の前方に偽の座標が出現**します。頭上HPバーやマーカーを実装するときは、必ず **`w_clip > 0`** をチェックしましょう（次の演習06で実際に確認します）。
 
 ### Gotcha 5: `aspect` の整数除算や `fov_y` のラジアン変換忘れ
 
