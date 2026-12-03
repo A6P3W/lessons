@@ -15,7 +15,7 @@
 - **課題2（ロボット腕の親子階層）**:
   各関節のローカル行列は「親から見た自分の相対位置・相対回転」だけで定義します。ワールド行列はルート（胴体）から葉（手先）に向かって **`M_world_child = M_world_parent @ M_local_child`** を順に伝播させるだけで、すべての関節の連動が自動的に成立します。
 - **課題3（ジンバルロック）**:
-  `R = Ry(yaw) @ Rx(pitch) @ Rz(roll)` に `pitch = 90°` を入れると、行列の積が `yaw - roll` にしか依存しなくなることを、`np.allclose` による一致検証と `pitch = 30°`（非ロック状態）との対比で証明します。
+  `R = Ry(yaw) @ Rx(pitch) @ Rz(roll)` に `pitch = 90°` を入れると、行列の積が `yaw - roll` にしか依存しなくなることを、`(30, 90, 0)` と `(0, 90, -30)` の回転行列を並べて出力して確認します。
 
 ---
 
@@ -51,18 +51,16 @@ M_world_elbow = M_world_shoulder @ M_local_elbow
 M_world_hand = M_world_elbow @ M_local_hand
 ```
 
-- 各関節のワールド位置は、ローカル原点 `(0, 0, 0, 1)` にワールド行列を掛ける（`extract_world_position`）ことで得られます。実はこれは `M_world[:3, 3]`（4列目の平行移動成分）を取り出すことと数学的に同じです。
+- 各関節のワールド位置は、ローカル原点 `origin = [0, 0, 0, 1]` にワールド行列を掛ける（`(mat @ origin)[:3]`）ことで得られます。実はこれは `mat[:3, 3]`（4列目の平行移動成分）を取り出すことと数学的に同じです。
 - **パターンB**（`shoulder_z = +90°`, `elbow_z = 0°`）では、肩の位置 `(1.5, 3.0, 0.0)` は動かず、肩から `+X` 方向に伸びていた上腕（長さ `1.0`）と前腕（長さ `0.8`）がそのまま真上 `+Y` 方向を向くため、肘が `(1.5, 4.0, 0.0)`、手先が `(1.5, 4.8, 0.0)` に移動します。
 - **パターンC**（`shoulder_z = +90°`, `elbow_z = -90°`）では、肘で `-90°`（時計回り）に曲がるため、肩の `+90°` と打ち消し合って前腕だけが再び `+X`（右）方向を向き、手先が `(1.5 + 0.8, 4.0, 0.0) = (2.3, 4.0, 0.0)` になります。
 
 ### ステップ3: ジンバルロックの検証（課題3）
 
 ```python
-R_case1 = euler_yxz_matrix(yaw_deg=30.0, pitch_deg=90.0, roll_deg=0.0)
-R_case2 = euler_yxz_matrix(yaw_deg=0.0, pitch_deg=90.0, roll_deg=-30.0)
-R_case3 = euler_yxz_matrix(yaw_deg=45.0, pitch_deg=90.0, roll_deg=15.0)
-assert np.allclose(R_case1, R_case2)
-assert np.allclose(R_case1, R_case3)
+for yaw, pitch, roll in [(30.0, 90.0, 0.0), (0.0, 90.0, -30.0)]:
+    R_yxz = rotate_y(yaw) @ rotate_x(pitch) @ rotate_z(roll)
+    print(np.round(R_yxz[:3, :3], 6))
 ```
 
 `R = Ry(yaw) @ Rx(90°) @ Rz(roll)` を展開すると、上 `3×3` は次の形になります。
